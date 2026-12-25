@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://divyarangoliarts.github.io/sitemap.xml
