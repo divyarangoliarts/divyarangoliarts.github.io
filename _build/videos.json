@@ -1,0 +1,324 @@
+{
+ "videos": [
+  {
+   "id": "N_YQ8BFGEJY",
+   "date": "2026-12-23",
+   "len": 338,
+   "title": "Dhanurmasam Day 8: Simple Wave Geethala Muggu",
+   "desc": "A simple wave pattern geethala muggu in sikku kolam style. Easy for beginners and quick to draw every morning.",
+   "section": "dhanurmasam",
+   "short": false,
+   "slug": "dhanurmasam-day-8-simple-wave-geethala-muggu"
+  },
+  {
+   "id": "gMqLgaC5YkU",
+   "date": "2026-12-22",
+   "len": 491,
+   "title": "Dhanurmasam Day 7: Big Colourful Lotus Geethala Kolam",
+   "desc": "A big lotus geethala kolam with eight red and yellow lotus buds. Good for the main doorstep and for Sankranthi.",
+   "section": "dhanurmasam",
+   "short": false,
+   "slug": "dhanurmasam-day-7-big-colourful-lotus-geethala-kolam"
+  },
+  {
+   "id": "nzW1Y6ljp9U",
+   "date": "2026-12-21",
+   "len": 427,
+   "title": "Dhanurmasam Day 6: Swastik Lotus Kolam with Dots",
+   "desc": "A swastik in the centre with pink lotus flowers and a white chukkala border. A traditional Sankranthi muggu.",
+   "section": "dhanurmasam",
+   "short": false,
+   "slug": "dhanurmasam-day-6-swastik-lotus-kolam-with-dots"
+  },
+  {
+   "id": "X5kHWe6ffgI",
+   "date": "2026-12-20",
+   "len": 382,
+   "title": "Dhanurmasam Day 5: Vaikunta Ekadasi Geethala Muggu with Flowers",
+   "desc": "A round geethala muggu with red, yellow and green flower petals, drawn for Vaikunta Ekadasi.",
+   "section": "dhanurmasam",
+   "short": false,
+   "slug": "dhanurmasam-day-5-vaikunta-ekadasi-geethala-muggu-with-flowers"
+  },
+  {
+   "id": "cRpF1v7hrbU",
+   "date": "2026-12-19",
+   "len": 284,
+   "title": "Dhanurmasam Day 4: Lotus Rangoli with Colours",
+   "desc": "A lotus rangoli filled with bright colours. Works as a Sankranthi muggu and as a Pongal kolam.",
+   "section": "dhanurmasam",
+   "short": false,
+   "slug": "dhanurmasam-day-4-lotus-rangoli-with-colours"
+  },
+  {
+   "id": "2seIILo0kTE",
+   "date": "2026-12-17",
+   "len": 331,
+   "title": "Dhanurmasam Day 2: Deepam Dots Rangoli",
+   "desc": "Deepams (diyas) drawn around a dots grid. An easy muggu for Dhanurmasam, Bhogi and Sankranthi.",
+   "section": "dhanurmasam",
+   "short": false,
+   "slug": "dhanurmasam-day-2-deepam-dots-rangoli"
+  },
+  {
+   "id": "qb78zNNRqTI",
+   "date": "2026-12-15",
+   "len": 871,
+   "title": "Big Sankranthi Kolam with Colours (Dhanurmasam special)",
+   "desc": "A big colourful Sankranthi kolam to start the Dhanurmasam month. Step by step, with every line shown.",
+   "section": "dhanurmasam",
+   "short": false,
+   "slug": "big-sankranthi-kolam-with-colours-dhanurmasam-special"
+  },
+  {
+   "id": "XN_XctifagE",
+   "date": "2026-12-17",
+   "len": 357,
+   "title": "Vaikunta Dwaram Sikku Kolam with Lotus",
+   "desc": "A Vaikunta Dwaram (Uttara Dwaram) sikku kolam with lotus flowers for Vaikunta Ekadasi (Mukkoti Ekadasi).",
+   "section": "dhanurmasam",
+   "short": false,
+   "slug": "vaikunta-dwaram-sikku-kolam-with-lotus"
+  },
+  {
+   "id": "BYrqgYtE4lc",
+   "date": "2026-12-22",
+   "len": 60,
+   "title": "Traditional Vakili Muggu for the Doorstep",
+   "desc": "A classic vakili muggu for the front of the house during Dhanurmasam.",
+   "section": "gadapa",
+   "short": true,
+   "slug": "traditional-vakili-muggu-for-the-doorstep"
+  },
+  {
+   "id": "YqjZCPFTlLI",
+   "date": "2026-12-19",
+   "len": 60,
+   "title": "Lotus and Deepam Door Border",
+   "desc": "Lotus flowers with deepams along the door line, for Vaikunta Ekadasi.",
+   "section": "gadapa",
+   "short": true,
+   "slug": "lotus-and-deepam-door-border"
+  },
+  {
+   "id": "-qsZT_oBAjo",
+   "date": "2026-12-19",
+   "len": 60,
+   "title": "Deepam Swirl Gadapa Border with Lakshmi Padalu",
+   "desc": "A swirl border with deepams and Lakshmi padalu (Lakshmi's footsteps) walking into the house.",
+   "section": "gadapa",
+   "short": true,
+   "slug": "deepam-swirl-gadapa-border-with-lakshmi-padalu"
+  },
+  {
+   "id": "voxK9xPeK1U",
+   "date": "2026-12-19",
+   "len": 60,
+   "title": "Deepam and Lotus Gadapa Border",
+   "desc": "Deepams and lotus flowers along the gadapa (threshold) for Vaikunta Ekadasi.",
+   "section": "gadapa",
+   "short": true,
+   "slug": "deepam-and-lotus-gadapa-border"
+  },
+  {
+   "id": "OZnfaRV7Ufg",
+   "date": "2026-12-18",
+   "len": 60,
+   "title": "Gadapa Muggu with Lakshmi Padalu and Red Lotus",
+   "desc": "A red lotus door border with Lakshmi padalu. Good for Fridays, Dhanurmasam and Sankranthi.",
+   "section": "gadapa",
+   "short": true,
+   "slug": "gadapa-muggu-with-lakshmi-padalu-and-red-lotus"
+  },
+  {
+   "id": "Vq6-5PytpWI",
+   "date": "2026-12-16",
+   "len": 60,
+   "title": "Vaikunta Ekadasi Border Rangoli",
+   "desc": "An easy border rangoli for Vaikunta Ekadasi and Dhanurmasam mornings.",
+   "section": "gadapa",
+   "short": true,
+   "slug": "vaikunta-ekadasi-border-rangoli"
+  },
+  {
+   "id": "VjcgKhrgU0E",
+   "date": "2026-12-14",
+   "len": 60,
+   "title": "Dhanurmasam Special Border Rangoli in Front of the Home",
+   "desc": "A border rangoli for the front of the home, made for Dhanurmasam and Vaikunta Ekadasi.",
+   "section": "gadapa",
+   "short": true,
+   "slug": "dhanurmasam-special-border-rangoli-in-front-of-the-home"
+  },
+  {
+   "id": "CvB9eeGTUME",
+   "date": "2026-12-14",
+   "len": 60,
+   "title": "Easy Door Entrance Gadapa Border",
+   "desc": "A quick gadapa border for the door entrance. Takes only a few minutes.",
+   "section": "gadapa",
+   "short": true,
+   "slug": "easy-door-entrance-gadapa-border"
+  }
+ ],
+ "gadapa_festival": {
+  "Karthika Masam border rangoli": [
+   [
+    "QH9uRH9GO14",
+    "2026-11-29"
+   ],
+   [
+    "SXQxQP58Y7c",
+    "2026-11-27"
+   ],
+   [
+    "KfMk7LyTx68",
+    "2026-11-23"
+   ],
+   [
+    "SFHNCt3iZhw",
+    "2026-11-23"
+   ],
+   [
+    "7d5LnfUYRmo",
+    "2026-11-23"
+   ],
+   [
+    "d8aHkvtVAJs",
+    "2026-11-19"
+   ],
+   [
+    "Z_se-yXUS8I",
+    "2026-11-18"
+   ],
+   [
+    "24Ypm863B28",
+    "2026-11-17"
+   ],
+   [
+    "FygcAFFDI8Y",
+    "2026-11-16"
+   ],
+   [
+    "c-2D1nt4vuI",
+    "2026-11-15"
+   ],
+   [
+    "-HWLGPqahXs",
+    "2026-11-14"
+   ],
+   [
+    "Xy0E1rkonVY",
+    "2026-11-12"
+   ]
+  ],
+  "Diwali and Dasara border rangoli": [
+   [
+    "j-OU60ab8Xw",
+    "2026-11-06"
+   ],
+   [
+    "FFxRhsa66HE",
+    "2026-10-08"
+   ]
+  ],
+  "Friday (Lakshmi) border rangoli": [
+   [
+    "eNr41y6lfTQ",
+    "2026-10-02"
+   ],
+   [
+    "HSRyOsmCvJk",
+    "2026-09-29"
+   ],
+   [
+    "KontYl6r__M",
+    "2026-09-24"
+   ],
+   [
+    "Tuw4341KSjA",
+    "2026-09-04"
+   ],
+   [
+    "uQELm6wmTi8",
+    "2026-09-03"
+   ]
+  ],
+  "Vinayaka Chavithi border rangoli": [
+   [
+    "lULhSoooVdk",
+    "2026-09-11"
+   ],
+   [
+    "i-_pMRV3DoA",
+    "2026-09-08"
+   ],
+   [
+    "9z1pd4uwMls",
+    "2026-09-07"
+   ]
+  ],
+  "Sravana Masam and Varalakshmi Vratham border rangoli": [
+   [
+    "i1kAY6WxPwg",
+    "2026-08-30"
+   ],
+   [
+    "gJwx9UD3cA0",
+    "2026-08-27"
+   ],
+   [
+    "p2OA546mfDk",
+    "2026-08-26"
+   ],
+   [
+    "gGXTtEskgRo",
+    "2026-08-26"
+   ],
+   [
+    "oa-JHxNPgig",
+    "2026-08-25"
+   ],
+   [
+    "hPHMjdRikTY",
+    "2026-08-24"
+   ],
+   [
+    "akIgwOSVbUc",
+    "2026-08-22"
+   ]
+  ]
+ },
+ "known_ids": [
+  "QH9uRH9GO14",
+  "SXQxQP58Y7c",
+  "KfMk7LyTx68",
+  "SFHNCt3iZhw",
+  "7d5LnfUYRmo",
+  "d8aHkvtVAJs",
+  "Z_se-yXUS8I",
+  "24Ypm863B28",
+  "FygcAFFDI8Y",
+  "c-2D1nt4vuI",
+  "-HWLGPqahXs",
+  "Xy0E1rkonVY",
+  "j-OU60ab8Xw",
+  "FFxRhsa66HE",
+  "eNr41y6lfTQ",
+  "HSRyOsmCvJk",
+  "KontYl6r__M",
+  "Tuw4341KSjA",
+  "uQELm6wmTi8",
+  "lULhSoooVdk",
+  "i-_pMRV3DoA",
+  "9z1pd4uwMls",
+  "i1kAY6WxPwg",
+  "gJwx9UD3cA0",
+  "p2OA546mfDk",
+  "gGXTtEskgRo",
+  "oa-JHxNPgig",
+  "hPHMjdRikTY",
+  "akIgwOSVbUc"
+ ],
+ "playlist_gadapa": "PLGi7Lsxcpo60"
+}
