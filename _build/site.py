@@ -5,7 +5,7 @@ Runs in GitHub Actions. Reads _build/videos.json, adds any new public videos
 from the channel's YouTube feed, and rebuilds every page, the hubs and the
 sitemap into the repository root. Standard library only.
 """
-import html, json, os, re, sys, urllib.request, datetime
+import html, json, os, re, sys, time, urllib.request, datetime
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -127,35 +127,118 @@ def video_length(vid):
         return 0
 
 
+# ---- fallback source: YouTube's web API (used when the RSS feed is unavailable)
+CTX = {"client": {"clientName": "WEB", "clientVersion": "2.20251215.01.00", "hl": "en", "gl": "IN",
+                  "timeZone": "Asia/Calcutta"}}
+
+
+def yti(ep, body):
+    req = urllib.request.Request(f"{YT}/youtubei/v1/{ep}?prettyPrint=false",
+                                 data=json.dumps({"context": CTX, **body}).encode(),
+                                 headers={**UA, "Content-Type": "application/json", "Origin": YT})
+    return json.loads(urllib.request.urlopen(req, timeout=30).read())
+
+
+def walk(o, key, out):
+    if isinstance(o, dict):
+        if key in o:
+            out.append(o[key])
+        for v in o.values():
+            walk(v, key, out)
+    elif isinstance(o, list):
+        for v in o:
+            walk(v, key, out)
+    return out
+
+
+def recent_from_api():
+    """[(id, is_short)] newest first from the Videos and Shorts tabs."""
+    items = []
+    b = yti("browse", {"browseId": CHANNEL_ID, "params": "EgZ2aWRlb3PyBgQKAjoA"})
+    items += [(L.get("contentId"), False) for L in walk(b, "lockupViewModel", [])][:15]
+    b = yti("browse", {"browseId": CHANNEL_ID, "params": "EgZzaG9ydHPyBgUKA5oBAA=="})
+    for L in walk(b, "shortsLockupViewModel", [])[:15]:
+        ids = walk(L, "videoId", [])
+        if ids:
+            items.append((ids[0], True))
+    return [(i, sh) for i, sh in items if i]
+
+
+def details_from_api(vid):
+    p = yti("player", {"videoId": vid})
+    vd = p.get("videoDetails") or {}
+    mf = (p.get("microformat") or {}).get("playerMicroformatRenderer") or {}
+    title = vd.get("title") or (mf.get("title") or {}).get("simpleText")
+    if not title:
+        n = yti("next", {"videoId": vid})
+        t = walk(n, "videoPrimaryInfoRenderer", [])
+        title = "".join(r.get("text", "") for r in ((t[0].get("title") or {}).get("runs") or [])) if t else ""
+    if (vd.get("isLiveContent") and not vd.get("lengthSeconds")) or vd.get("isUpcoming"):
+        return None
+    pub = mf.get("publishDate")
+    return dict(title=title, desc=vd.get("shortDescription") or (mf.get("description") or {}).get("simpleText", ""),
+                len=int(vd.get("lengthSeconds") or 0), published=pub)
+
+
+def add_video(data, have, slugs, vid, raw_title, desc, published, ln, short):
+    if published:
+        dt = datetime.datetime.fromisoformat(published.replace("Z", "+00:00")).astimezone(IST)
+    else:
+        dt = datetime.datetime.now(IST)
+    title = clean_title(raw_title)
+    s = nice_slug(title)
+    if s in slugs or not s:
+        s = (s + "-" + vid.lower()).strip("-")
+    v = dict(id=vid, date=dt.date().isoformat(), published=dt.isoformat(timespec="seconds"), len=ln, title=title,
+             desc=clean_desc(desc, title), section=classify(raw_title, desc), short=short, slug=s)
+    data["videos"].append(v)
+    slugs.add(s)
+    have.add(vid)
+    return v
+
+
+def get(url, tries=3):
+    last = None
+    for i in range(tries):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
+        except Exception as ex:
+            last = ex
+            time.sleep(5 * (i + 1))
+    raise last
+
+
 def fetch_new(data):
     have = {v["id"] for v in data["videos"]} | set(data.get("known_ids", []))
     slugs = {v["slug"] for v in data["videos"]}
-    req = urllib.request.Request(FEED, headers=UA)
-    root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
-    ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015",
-          "m": "http://search.yahoo.com/mrss/"}
     added = []
-    for ent in root.findall("a:entry", ns):
-        vid = ent.findtext("yt:videoId", namespaces=ns)
-        if not vid or vid in have:
+    try:
+        root = ET.fromstring(get(FEED))
+        ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015",
+              "m": "http://search.yahoo.com/mrss/"}
+        for ent in reversed(root.findall("a:entry", ns)):
+            vid = ent.findtext("yt:videoId", namespaces=ns)
+            if not vid or vid in have:
+                continue
+            link = ent.find("a:link", ns).get("href") or ""
+            raw = ent.findtext("a:title", "", ns)
+            ln = video_length(vid)
+            short = "/shorts/" in link
+            added.append(add_video(data, have, slugs, vid, raw, ent.findtext("m:group/m:description", "", ns),
+                                   ent.findtext("a:published", "", ns), ln, short))
+        print("source: feed")
+        return added
+    except Exception as ex:
+        print("feed unavailable:", ex, "- using the web API")
+    for vid, short in reversed(recent_from_api()):
+        if vid in have:
             continue
-        raw_title = ent.findtext("a:title", "", ns)
-        link = (ent.find("a:link", ns).get("href") or "")
-        desc = ent.findtext("m:group/m:description", "", ns)
-        pub = ent.findtext("a:published", "", ns)
-        dt = datetime.datetime.fromisoformat(pub.replace("Z", "+00:00")).astimezone(IST)
-        title = clean_title(raw_title)
-        ln = video_length(vid)
-        short = "/shorts/" in link or (0 < ln <= 180 and "short" in raw_title.lower())
-        s = nice_slug(title)
-        if s in slugs or not s:
-            s = (s + "-" + vid.lower()).strip("-")
-        v = dict(id=vid, date=dt.date().isoformat(), published=dt.isoformat(), len=ln, title=title,
-                 desc=clean_desc(desc, title), section=classify(raw_title, desc), short=short, slug=s)
-        data["videos"].append(v)
-        slugs.add(s)
-        have.add(vid)
-        added.append(v)
+        d = details_from_api(vid)
+        if not d or not d["title"]:
+            print("skipped", vid)
+            continue
+        added.append(add_video(data, have, slugs, vid, d["title"], d["desc"], d["published"], d["len"], short))
+    print("source: web API")
     return added
 
 CSS = """
