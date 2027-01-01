@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)            # repository root = site root
 DATA = os.path.join(HERE, "videos.json")
+SK_DATA = os.path.join(HERE, "sankranthi.json")   # every video in the Sankranthi playlist
 CHANNEL_ID = "UCskEE8ybLrNcg25YgzdcFgA"
 FEED = "https://www.youtube.com/feeds/videos.xml?channel_id=" + CHANNEL_ID
 
@@ -61,6 +62,25 @@ SECTIONS = {
     "gadapa": ("Gadapa Muggulu", "/gadapa-muggulu"),
     "more": ("More Rangoli Designs", "/rangoli-designs"),
 }
+
+
+SK_WORDS = ("sankranthi", "sankranti", "pongal", "bhogi", "kanuma", "makar", "sankranthi muggulu")
+
+
+_SK = None
+SK_IDS = set()
+
+
+def is_sk(title):
+    t = (title or "").lower()
+    return any(k in t for k in SK_WORDS)
+
+
+def load_sk():
+    try:
+        return json.load(open(SK_DATA, encoding="utf-8"))
+    except FileNotFoundError:
+        return {"videos": [], "scheduled": []}
 
 
 def classify(title, desc):
@@ -191,6 +211,8 @@ def add_video(data, have, slugs, vid, raw_title, desc, published, ln, short):
         s = (s + "-" + vid.lower()).strip("-")
     v = dict(id=vid, date=dt.date().isoformat(), published=dt.isoformat(timespec="seconds"), len=ln, title=title,
              desc=clean_desc(desc, title), section=classify(raw_title, desc), short=short, slug=s)
+    if v["section"] != "sankranthi" and (is_sk(raw_title) or vid in SK_IDS):
+        v["also"] = ["sankranthi"]
     data["videos"].append(v)
     slugs.add(s)
     have.add(vid)
@@ -206,6 +228,55 @@ def get(url, tries=3):
             last = ex
             time.sleep(5 * (i + 1))
     raise last
+
+
+def watch_details(vid):
+    """Title and description from the public watch page, with oEmbed as a fallback for the title."""
+    title, desc = "", ""
+    try:
+        h = urllib.request.urlopen(urllib.request.Request(f"{YT}/watch?v={vid}", headers=UA), timeout=20).read().decode("utf-8", "ignore")
+        m = re.search(r'"videoDetails":\{"videoId":"[^"]+","title":"((?:[^"\\]|\\.)*)"', h)
+        if m:
+            title = json.loads('"' + m.group(1) + '"')
+        m = re.search(r'"shortDescription":"((?:[^"\\]|\\.)*)"', h)
+        if m:
+            desc = json.loads('"' + m.group(1) + '"')
+    except Exception as ex:
+        print("watch page failed", vid, ex)
+    if not title:
+        try:
+            o = json.loads(get(f"{YT}/oembed?url={YT}/watch?v={vid}&format=json", tries=2))
+            title = o.get("title", "")
+        except Exception as ex:
+            print("oembed failed", vid, ex)
+    return title, desc
+
+
+def add_playlist(data):
+    """Put every public video of the Sankranthi playlist on the site (older years included)."""
+    sk = load_sk()
+    have = {v["id"] for v in data["videos"]}
+    slugs = {v["slug"] for v in data["videos"]}
+    by_id = {v["id"]: v for v in data["videos"]}
+    for v in data["videos"]:   # already on the site under another section: list it on the Sankranthi page too
+        if v["section"] != "sankranthi" and (v["id"] in SK_IDS or is_sk(v["title"])):
+            v["also"] = sorted(set(v.get("also", [])) | {"sankranthi"})
+    added = 0
+    for p in sk["videos"]:
+        if p["id"] in have:
+            continue
+        title, desc = watch_details(p["id"])
+        if not title:
+            print("skipped (no title yet)", p["id"])
+            continue
+        if not clean_title(title) or len(clean_title(title)) < 8:   # Telugu-only titles
+            title = f"Sankranthi Muggulu {p['date'][:4]} | {title}"
+        v = add_video(data, have, slugs, p["id"], title, desc, p["date"] + "T18:00:00+05:30", p.get("len", 0), p["short"])
+        if v["section"] != "sankranthi":
+            v["also"] = ["sankranthi"]
+        by_id[v["id"]] = v
+        added += 1
+    print("sankranthi playlist videos added:", added)
 
 
 def fetch_new(data):
@@ -364,7 +435,8 @@ def player(vid, title, short=False):
 def card(href, vid, title, text, tag="", short=False):
     t = f'<span class="tag">{e(tag)}</span>' if tag else ""
     return (f'<a class="card" href="{href}"><img src="{thumb(vid, True) if short else thumb(vid)}" '
-            f'alt="{e(title)} rangoli design" loading="lazy" width="480" height="{853 if short else 270}">'
+            f'alt="{e(title)} rangoli design" loading="lazy" width="480" height="{853 if short else 270}" '
+            f'onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/{vid}/hqdefault.jpg\'">'
             f'<div class="body">{t}<h3>{e(title)}</h3><p>{e(text)}</p></div></a>')
 
 
@@ -455,7 +527,7 @@ HUB_TEXT = {
 }
 
 
-def simple_hub(sec, entries):
+def simple_hub(sec, entries, playlist=None):
     name, hub = SECTIONS[sec]
     eyebrow, h1, te, lead, title, desc = HUB_TEXT[sec]
     first = entries[0][0]
@@ -465,9 +537,11 @@ def simple_hub(sec, entries):
 <h1>{e(h1)}<span class="te">{e(te)}</span></h1>
 <p class="lead">{e(lead)}</p>
 <div class="btns"><a class="btn" href="{SUB}">Subscribe for a new muggu every day</a>
+{f'<a class="btn alt" href="{YT}/playlist?list={playlist}">Watch the full playlist</a>' if playlist else ''}
 <a class="btn alt" href="/dhanurmasam-muggulu">Dhanurmasam series</a></div>
 </section>
 {player(first['id'], first['title'], first['short'])}
+<p class="sub">{len(entries)} designs, newest first.</p>
 <h2>All designs</h2>
 <p class="sub">Newest first. Tap a design to watch it step by step.</p>
 {grids(entries)}
@@ -477,18 +551,25 @@ def simple_hub(sec, entries):
 
 
 def main():
-    global NAV
+    global NAV, SK_IDS
     data = json.load(open(DATA, encoding="utf-8"))
+    _sk = load_sk()
+    SK_IDS = {p["id"] for p in _sk.get("videos", [])} | set(_sk.get("scheduled", []))
     if "--offline" not in sys.argv:
         try:
             added = fetch_new(data)
             print("new videos:", [v["id"] for v in added])
         except Exception as ex:
             print("feed fetch failed, rebuilding from stored data:", ex)
+        try:
+            add_playlist(data)
+        except Exception as ex:
+            print("playlist import failed:", ex)
     vids = sorted(data["videos"], key=lambda v: (v.get("published") or v["date"]), reverse=True)
     by = {k: [v for v in vids if v["section"] == k] for k in SECTIONS}
+    has_sk = bool(by["sankranthi"]) or any("sankranthi" in v.get("also", []) for v in vids)
     NAV = "\n".join(f'<a href="{SECTIONS[k][1]}">{SECTIONS[k][0]}</a>'
-                    for k in ("sankranthi", "dhanurmasam", "newyear", "gadapa") if by[k])
+                    for k in ("sankranthi", "dhanurmasam", "newyear", "gadapa") if by[k] or (k == "sankranthi" and has_sk))
 
     pages = {k: video_pages(by[k], k) for k in SECTIONS if by[k]}
 
@@ -557,7 +638,18 @@ Most take only a few minutes, so you can draw a fresh one every day: Lakshmi pad
          body, item_list("Gadapa Muggulu", "/gadapa-muggulu", gd), thumb(gd[0][0]["id"], True))
     sitemap.append((BASE + "/gadapa-muggulu", gd[0][0]["date"]))
 
-    for k in ("sankranthi", "newyear", "more"):
+    # Sankranthi hub lists its own videos plus every Sankranthi video filed under another section
+    sk_entries = list(pages.get("sankranthi", []))
+    sk_ids = {v["id"] for v, _ in sk_entries}
+    for k in pages:
+        if k == "sankranthi":
+            continue
+        sk_entries += [(v, h) for v, h in pages[k] if "sankranthi" in v.get("also", []) and v["id"] not in sk_ids]
+    sk_entries.sort(key=lambda x: (x[0].get("published") or x[0]["date"]), reverse=True)
+    if sk_entries:
+        pages_sk = sk_entries
+        simple_hub("sankranthi", pages_sk, playlist=load_sk().get("playlist"))
+    for k in ("newyear", "more"):
         if k in pages:
             simple_hub(k, pages[k])
 
@@ -566,9 +658,12 @@ Most take only a few minutes, so you can draw a fresh one every day: Lakshmi pad
     sub_txt = {"sankranthi": "Bhogi, Sankranthi and Kanuma designs", "dhanurmasam": "A new design every day till Sankranthi",
                "newyear": "Happy New Year muggulu", "gadapa": "Door border designs in a minute"}
     cats = ""
+    if sk_entries:
+        pages.setdefault("sankranthi", [])
     for k in cat_img:
-        if k in pages:
-            v = pages[k][0][0]
+        src = sk_entries if k == "sankranthi" else pages.get(k)
+        if src:
+            v = src[0][0]
             cats += (f'<a class="cat" href="{SECTIONS[k][1]}"><img src="{thumb(v["id"], v["short"])}" alt="{e(SECTIONS[k][0])}" loading="lazy">'
                      f'<span>{e(SECTIONS[k][0])}<small>{e(sub_txt[k])}</small></span></a>')
     allp = sorted([x for k in pages for x in pages[k]], key=lambda x: (x[0].get("published") or x[0]["date"]), reverse=True)
